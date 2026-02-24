@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Spare Detail</title>
+
+<style>
+
+body{
+   margin:0;
+   font-family:'Segoe UI', Arial;
+   background:#f4f6f9;
+}
+/* ---------------- HEADER ---------------- */
+.header{
+   height:70px;
+   background:#ffffff;
+   border-bottom:4px solid #003B7A;
+   display:flex;
+   align-items:center;
+   padding:0 30px;
+}
+.header-left{
+   display:flex;
+   align-items:center;
+   gap:20px;
+}
+.logo{
+   height:40px;
+}
+.header-title{
+   font-size:22px;
+   font-weight:600;
+   color:#003B7A;
+}
+/* ---------------- MAIN CARD ---------------- */
+.container{
+   margin:30px;
+   background:white;
+   padding:30px;
+   border-radius:14px;
+   box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+/* ---------------- INFO GRID ---------------- */
+.info-grid{
+   display:grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap:25px;
+   margin-bottom:30px;
+}
+.info-box{
+   display:flex;
+   flex-direction:column;
+}
+.info-box label{
+   font-size:13px;
+   color:#555;
+   margin-bottom:6px;
+   font-weight:600;
+}
+.info-box input,
+.info-box select{
+   padding:10px;
+   border-radius:6px;
+   border:1px solid #d1d5db;
+   font-size:14px;
+}
+.info-box input:focus,
+.info-box select:focus{
+   border-color:#003B7A;
+   outline:none;
+   box-shadow:0 0 5px rgba(0,59,122,0.2);
+}
+/* ---------------- IMAGE SECTION ---------------- */
+.image-title{
+   font-size:18px;
+   margin-bottom:15px;
+   color:#003B7A;
+   font-weight:600;
+}
+.image-grid{
+   display:grid;
+   grid-template-columns:repeat(3,1fr);
+   gap:20px;
+}
+.image-box{
+   height:180px;
+   border-radius:10px;
+   overflow:hidden;
+   box-shadow:0 4px 12px rgba(0,0,0,0.08);
+   background:#f9fafc;
+   display:flex;
+   align-items:center;
+   justify-content:center;
+}
+.image-box img{
+   width:100%;
+   height:100%;
+   object-fit:cover;
+   transition:0.3s;
+}
+.image-box img:hover{
+   transform:scale(1.05);
+}
+/* ---------------- FOOTER ---------------- */
+.footer-bar{
+   margin-top:30px;
+   display:flex;
+   justify-content:flex-end;
+   gap:15px;
+}
+button{
+   padding:10px 18px;
+   border:none;
+   border-radius:8px;
+   background:#003B7A;
+   color:white;
+   cursor:pointer;
+   font-weight:600;
+   transition:0.3s;
+}
+button:hover{
+   background:#005EB8;
+}
+button:disabled{
+   background:#999;
+}
+@media(max-width:900px){
+   .info-grid{
+       grid-template-columns:1fr;
+   }
+   .image-grid{
+       grid-template-columns:repeat(2,1fr);
+   }
+}
+
+</style>
+</head>
+<body>
+
+<!-- <div class="header">
+    Spare Part – <strong>Details</strong> 
+</div> -->
+
+<div class="header">
+<div class="header-left">
+<img src="assets\images\skf logo.png" class="logo">
+<span class="header-title">Spare Part Details</span>
+</div>
+</div>
+
+<div class="container">
+
+    <!-- ---------------- INFO ---------------- -->
+
+    <div class="info-grid">
+
+        <div class="info-box">
+            <label>Part Name</label>
+            <input type="text" id="partName" readonly>
+        </div>
+
+        <div class="info-box">
+            <label>Machine Name</label>
+            <input type="text" id="machineName" readonly>
+        </div>
+
+        <div class="info-box">
+            <label>Part Number</label>
+            <input type="text" id="partNumber" readonly>
+        </div>
+
+        <div class="info-box">
+            <label>Qty Available</label>
+            <input type="text" id="qtyAvailable" readonly>
+        </div>
+
+        <div class="info-box">
+            <label>PIC</label>
+            <input type="text" id="picName" readonly>
+        </div>
+
+        <div class="info-box">
+            <label>Order Status</label>
+
+            <!-- Admin can edit -->
+            <select id="orderStatus">
+                <option>Pending</option>
+                <option>Ordered</option>
+                <option>Received</option>
+                <option>Cancelled</option>
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- ---------------- IMAGES ---------------- -->
+
+    <div class="image-title">Spare Images</div>
+
+    <div class="image-grid">
+
+        <div class="image-box"><img id="img1"></div>
+        <div class="image-box"><img id="img2"></div>
+        <div class="image-box"><img id="img3"></div>
+        <div class="image-box"><img id="img4"></div>
+        <div class="image-box"><img id="img5"></div>
+        <div class="image-box"><img id="img6"></div>
+
+    </div>
+
+    <!-- ---------------- FOOTER ---------------- -->
+
+    <div class="footer-bar">
+        <button id="saveBtn">Update</button>
+        <button onclick="window.history.back()">Back</button>
+    </div>
+
+</div>
+
+
+<script>
+
+/*
+   ----------------------------------------------------
+   ROLE CONTROL
+   ----------------------------------------------------
+   change this value based on login
+
+   "admin"  -> order status editable
+   "user"   -> order status read-only
+*/
+
+const currentUserRole = "user";   // change to "admin" for admin
+
+
+/* ----------------------------------------------------
+   DEMO DATA (later will come from backend)
+---------------------------------------------------- */
+
+const spareDetail = {
+    part_name: "Bearing Cover",
+    machine_name: "TRB-M1",
+    part_number: "PN-1001",
+    qty: 12,
+    pic: "Ajay",
+    order_status: "Pending",
+    images:[
+        "https://via.placeholder.com/300?text=1",
+        "https://via.placeholder.com/300?text=2",
+        "https://via.placeholder.com/300?text=3",
+        "https://via.placeholder.com/300?text=4",
+        "https://via.placeholder.com/300?text=5",
+        "https://via.placeholder.com/300?text=6"
+    ]
+};
+
+
+/* ----------------------------------------------------
+   LOAD DATA
+---------------------------------------------------- */
+
+document.getElementById("partName").value     = spareDetail.part_name;
+document.getElementById("machineName").value  = spareDetail.machine_name;
+document.getElementById("partNumber").value   = spareDetail.part_number;
+document.getElementById("qtyAvailable").value = spareDetail.qty;
+document.getElementById("picName").value      = spareDetail.pic;
+document.getElementById("orderStatus").value  = spareDetail.order_status;
+
+
+/* ----------------------------------------------------
+   ROLE BASED UI
+---------------------------------------------------- */
+
+const orderStatus = document.getElementById("orderStatus");
+const saveBtn     = document.getElementById("saveBtn");
+
+if(currentUserRole !== "admin"){
+    orderStatus.disabled = true;
+    saveBtn.style.display = "none";
+}
+
+
+/* ----------------------------------------------------
+   IMAGES
+---------------------------------------------------- */
+
+document.getElementById("img1").src = spareDetail.images[0];
+document.getElementById("img2").src = spareDetail.images[1];
+document.getElementById("img3").src = spareDetail.images[2];
+document.getElementById("img4").src = spareDetail.images[3];
+document.getElementById("img5").src = spareDetail.images[4];
+document.getElementById("img6").src = spareDetail.images[5];
+
+
+/* ----------------------------------------------------
+   UPDATE (ADMIN ONLY)
+---------------------------------------------------- */
+
+saveBtn.adsaveBtn.addEventListener("click", ()=>{
+
+    const payload = {
+        part_number : spareDetail.part_number,
+        order_status: orderStatus.value
+    };
+
+    // later you will replace this alert with real API call
+    alert(
+        "Updated Successfully\n" +
+        "Part : " + payload.part_number +
+        "\nStatus : " + payload.order_status
+    );
+
+    // ✅ switch to admin page after update
+    window.location.href = "admin_dashboard.html";
+
+});
+
+</script>
+
+</body>
+</html>

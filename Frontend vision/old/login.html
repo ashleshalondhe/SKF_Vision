@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vision AI - Login</title>
+  <style>
+    /* Custom CSS extracted from Gradio's 'css' variable */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f7fa;
+        display: flex; /* Added for centering */
+        justify-content: center; /* Added for centering */
+        align-items: center; /* Added for centering */
+        min-height: 100vh; /* Changed from height to min-height for better responsiveness */
+        margin: 0; /* Ensure no default body margin */
+    }
+    .login-container {
+        background: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        width: 320px;
+        text-align: center;
+        margin: auto; /* Center the container */
+        max-width: 90%; /* Responsive width */
+    }
+    h1 { /* Targeting h1 specifically */
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .input-field {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        box-sizing: border-box; /* Include padding in width */
+    }
+    .login-button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 15px;
+        background-color: #1e90ff;
+        border: none;
+        border-radius: 5px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .login-button:hover:not(:disabled) { /* Only hover if not disabled */
+        background-color: #0b76d1;
+    }
+    .login-button:disabled { /* Style for disabled button */
+        background-color: #a0a0a0;
+        cursor: not-allowed;
+    }
+    .output-message {
+        margin-top: 20px;
+        padding: 10px;
+        border-radius: 5px;
+        background-color: #e0f2f7; /* Light blue background for messages */
+        color: #333;
+        border: 1px solid #a7d9ed;
+    }
+    .forgot-password-link {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.9em;
+        color: #1e90ff;
+        text-decoration: none;
+    }
+    .forgot-password-link:hover {
+        text-decoration: underline;
+    }
+    /* New style for error message */
+    .error-message {
+        color: #d9534f; /* Red color for errors */
+        font-size: 0.9em;
+        margin-top: 10px;
+        text-align: center;
+        min-height: 20px; /* Reserve space to prevent layout shift */
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+  <div class="login-container">
+    <h1 style="text-align: center; color: #333; font-size: 2.5em; margin-bottom: 20px;">Vision AI Login</h1>
+
+    <div class="space-y-4">
+      <div class="input-field-wrapper">
+        <label for="email" class="block text-left text-gray-700 text-sm font-bold mb-2">Email</label>
+        <input
+          type="text"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          class="input-field"
+        />
+      </div>
+
+      <div class="input-field-wrapper">
+        <label for="password" class="block text-left text-gray-700 text-sm font-bold mb-2">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          class="input-field"
+        />
+      </div>
+
+      <div class="input-field-wrapper">
+        <label for="user_role" class="block text-left text-gray-700 text-sm font-bold mb-2">User Role</label>
+        <select id="user_role" name="user_role" class="input-field">
+          <option value="">Select User Role</option>
+          <option value="Admin">Admin</option>
+          <option value="Staff">Staff</option>
+        </select>
+      </div>
+
+      <button type="button" id="loginButton" class="login-button">Login</button>
+
+      <a href="#" class="forgot-password-link">Forgot Password?</a>
+
+      <!-- New: Error Message Display Area -->
+      <div id="errorMessage" class="error-message"></div>
+
+      <div class="output-message-wrapper">
+        <label for="login_status" class="block text-left text-gray-700 text-sm font-bold mb-2">Login Status</label>
+        <textarea id="login_status" class="output-message" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginButton = document.getElementById('loginButton');
+    const errorMessageDiv = document.getElementById('errorMessage');
+    const loginStatusTextarea = document.getElementById('login_status');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const userRoleSelect = document.getElementById('user_role');
+
+    loginButton.addEventListener('click', async () => {
+        // Clear previous messages
+        errorMessageDiv.textContent = '';
+        loginStatusTextarea.value = '';
+
+        // Simulate client-side validation
+        if (!emailInput.value || !passwordInput.value || !userRoleSelect.value) {
+            errorMessageDiv.textContent = 'Please fill in all fields.';
+            return;
+        }
+
+        // Show loading state
+        loginButton.textContent = 'Logging in...';
+        loginButton.disabled = true;
+
+        // Simulate a network request (replace with actual fetch to backend)
+        await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate 1.5 second delay
+
+        // --- Simulated Backend Response ---
+        const email = emailInput.value;
+        const password = passwordInput.value;
+        const userType = userRoleSelect.value;
+
+        if (email === "test@example.com" && password === "password123" && userType === "Admin") {
+            loginStatusTextarea.value = "Login successful! Redirecting to Admin Dashboard...";
+            errorMessageDiv.textContent = ''; // Clear any previous errors
+            // In a real app, you would redirect here: window.location.href = '/admin-dashboard';
+        } else if (email === "staff@example.com" && password === "staff123" && userType === "Staff") {
+            loginStatusTextarea.value = "Login successful! Redirecting to Staff Dashboard...";
+            errorMessageDiv.textContent = ''; // Clear any previous errors
+            // In a real app, you would redirect here: window.location.href = '/staff-dashboard';
+        } else {
+            errorMessageDiv.textContent = 'Invalid credentials or user role.';
+            loginStatusTextarea.value = "Login failed.";
+        }
+
+        // Reset button state
+        loginButton.textContent = 'Login';
+        loginButton.disabled = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+ 
+<head>
+<meta charset="UTF-8">
+<title>Spare Parts Dashboard</title>
+ 
+<style>
+ 
+body { margin:0; font-family:Segoe UI, Arial; background:#f2f4f8; }
+ 
+.header { height:60px; border-bottom:4px solid #003B7A; color:white; display:flex; align-items:center; padding-left:20px; font-size:20px; }
+ 
+.header-left { display:flex; align-items:center; gap:20px; }
+ 
+.logo { height:40px; object-fit:contain; }
+ 
+.header-title { font-size:22px; font-weight:600; color:#003B7A; }
+ 
+ 
+/* ---------- FILTER PANEL ---------- */
+ 
+.filter-panel {
+  background:white; margin:20px; padding:20px; border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  display:flex; gap:20px; align-items:end; flex-wrap:wrap;
+}
+ 
+.filter-group { display:flex; flex-direction:column; min-width:200px; }
+ 
+label { font-size:13px; margin-bottom:5px; color:#333; }
+ 
+select, button {
+  padding:8px 10px; border-radius:5px;
+  border:1px solid #ccc; font-size:14px;
+}
+ 
+button { background:#0b3c5d; color:white; border:none; cursor:pointer; }
+ 
+button:disabled { background:#999; cursor:not-allowed; }
+ 
+ 
+/* ---------- MANUAL SEARCH ---------- */
+ 
+.manual-search-bar {
+  background:white;
+  margin:0 20px 10px 20px;
+  padding:15px 20px;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+ 
+.manual-search-bar label {
+  font-size:14px;
+  font-weight:600;
+  color:#003B7A;
+  margin:0;
+  white-space:nowrap;
+}
+ 
+.manual-search-bar input {
+  padding:8px 12px;
+  border-radius:5px;
+  border:1px solid #ccc;
+  font-size:14px;
+  flex:1;
+  min-width:220px;
+  outline:none;
+  transition:border 0.2s;
+}
+ 
+.manual-search-bar input:focus { border-color:#003B7A; }
+ 
+.btn-manual-search {
+  background:#003B7A;
+  color:white;
+  border:none;
+  padding:8px 18px;
+  border-radius:5px;
+  font-size:14px;
+  cursor:pointer;
+}
+ 
+.btn-manual-search:hover { background:#005baa; }
+ 
+.btn-order {
+  background:#c0392b;
+  color:white;
+  border:none;
+  padding:8px 18px;
+  border-radius:5px;
+  font-size:14px;
+  cursor:pointer;
+}
+ 
+.btn-order:hover { background:#e74c3c; }
+ 
+ 
+/* ---------- ACTION BAR ---------- */
+ 
+.action-bar { margin:0 20px 10px 20px; display:flex; gap:15px; }
+ 
+ 
+/* ---------- TABLE ---------- */
+ 
+.table-container {
+  background:white; margin:20px; padding:15px; border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1); display:none;
+}
+ 
+table { width:100%; border-collapse:collapse; }
+ 
+th, td { border:1px solid #ddd; padding:8px; text-align:center; font-size:14px; }
+ 
+th { background:#0b3c5d; color:white; }
+ 
+.status-ok { color:green; font-weight:600; }
+ 
+.status-na { color:red; font-weight:600; }
+ 
+ 
+/* ---------- ORDER POPUP ---------- */
+ 
+.popup-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:1000;
+  justify-content:center;
+  align-items:center;
+}
+ 
+.popup-overlay.active { display:flex; }
+ 
+.popup-box {
+  background:white;
+  border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.25);
+  width:600px;
+  max-width:95vw;
+  max-height:90vh;
+  overflow-y:auto;
+}
+ 
+.popup-header {
+  background:#003B7A;
+  color:white;
+  padding:16px 20px;
+  border-radius:12px 12px 0 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+ 
+.popup-body { padding:24px; }
+ 
+.popup-footer {
+  padding:16px 24px 20px 24px;
+  display:flex;
+  justify-content:flex-end;
+  gap:12px;
+}
+ 
+.btn-cancel {
+  background:#eee;
+  color:#333;
+  border:none;
+  padding:9px 22px;
+  border-radius:6px;
+  font-size:14px;
+  cursor:pointer;
+}
+ 
+.btn-submit {
+  background:#003B7A;
+  color:white;
+  border:none;
+  padding:9px 22px;
+  border-radius:6px;
+  font-size:14px;
+  cursor:pointer;
+  font-weight:600;
+}
+ 
+/* -------- HIDE OLD FILTER SEARCH BUTTON -------- */
+#searchBtn{
+  display:none;
+}
+ 
+</style>
+</head>
+ 
+<body>
+ 
+<div class="header">
+  <div class="header-left">
+    <img src="assets/images/skf logo.png" class="logo">
+    <span class="header-title">Spare Parts Dashboard</span>
+  </div>
+</div>
+ 
+ 
+<!-- Dropdown Filter Panel -->
+ 
+<div class="filter-panel">
+ 
+  <div class="filter-group">
+    <label>Section</label>
+    <select id="sectionSelect">
+      <option value="">Select Section</option>
+      <option>TRB</option>
+      <option>Hub</option>
+      <option>DGBB</option>
+      <option>Face OD</option>
+      <option>Heat Treatment</option>
+      <option>Roller</option>
+    </select>
+  </div>
+ 
+  <div class="filter-group">
+    <label>Machine</label>
+    <select id="machineSelect" disabled>
+      <option value="">Select Machine</option>
+    </select>
+  </div>
+ 
+  <div class="filter-group">
+    <label>Assembly</label>
+    <select id="assemblySelect" disabled>
+      <option value="">Select Assembly</option>
+    </select>
+  </div>
+ 
+  <!-- old button kept only for layout compatibility but hidden -->
+  <div class="filter-group">
+    <button id="searchBtn">Search</button>
+  </div>
+ 
+</div>
+ 
+ 
+<!-- ================= MANUAL SEARCH BAR (UPDATED) ================= -->
+ 
+<div class="manual-search-bar">
+ 
+  <label>Search Part:</label>
+ 
+  <input type="text"
+         id="manualSearchInput"
+         placeholder="Enter Part Number or Part Name...">
+ 
+  <!-- COMMON SEARCH BUTTON -->
+  <button class="btn-manual-search" id="commonSearchBtn">🔍 Search</button>
+ 
+  <!-- ORDER BUTTON IN SAME LINE -->
+  <button class="btn-order" id="orderBtn">📋 Order</button>
+ 
+</div>
+ 
+ 
+<!-- Action Bar -->
+ 
+<div class="action-bar">
+  <button id="updateBtn" disabled>Update</button>
+  <button id="refreshBtn">Refresh</button>
+</div>
+ 
+ 
+<!-- Table -->
+ 
+<div class="table-container" id="tableBox">
+  <table>
+    <thead>
+      <tr>
+        <th>Sr No</th>
+        <th>Part Number</th>
+        <th>Part Name</th>
+        <th>Qty</th>
+        <th>Location</th>
+        <th>PIC</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+ 
+ 
+<!-- ================= ORDER POPUP (UNCHANGED STRUCTURE) ================= -->
+ 
+<div class="popup-overlay" id="orderPopup">
+  <div class="popup-box">
+ 
+    <div class="popup-header">
+      <h2>📋 Part Requisition Form</h2>
+      <button class="popup-close" id="closePopup">&times;</button>
+    </div>
+ 
+    <div class="popup-body">
+      <!-- your existing form stays same -->
+    </div>
+ 
+    <div class="popup-footer">
+      <button class="btn-cancel" id="cancelBtn">Cancel</button>
+      <button class="btn-submit" id="submitBtn">Submit</button>
+    </div>
+ 
+  </div>
+</div>
+ 
+ 
+<!-- ================= COMMON SEARCH LOGIC ================= -->
+ 
+<script>
+ 
+document.getElementById("commonSearchBtn").addEventListener("click", function () {
+ 
+    const manualText = document.getElementById("manualSearchInput").value.trim();
+ 
+    const section  = document.getElementById("sectionSelect").value;
+    const machine  = document.getElementById("machineSelect").value;
+    const assembly = document.getElementById("assemblySelect").value;
+ 
+    // manual search has priority
+    if (manualText !== "") {
+        searchByManual(manualText);
+        return;
+    }
+ 
+    // filter search
+    if (section && machine && assembly) {
+        searchByFilter(section, machine, assembly);
+        return;
+    }
+ 
+    alert("Please enter Part Name / Number OR select Section, Machine and Assembly.");
+});
+ 
+ 
+function searchByManual(keyword){
+ 
+    console.log("Manual search:", keyword);
+ 
+    // TODO:
+    // call your FastAPI / Flask manual search API here
+}
+ 
+ 
+function searchByFilter(section, machine, assembly){
+ 
+    console.log("Filter search:", section, machine, assembly);
+ 
+    // TODO:
+    // call your FastAPI / Flask filter search API here
+}
+ 
+</script>
+ 
+</body>
+</html>
+ 

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Access Denied</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body{
+        margin:0;
+        padding:0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+        height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#fff;
+    }
+
+    .card{
+        background:#ffffff;
+        color:#333;
+        padding:40px 30px;
+        width:360px;
+        border-radius:12px;
+        box-shadow:0 15px 40px rgba(0,0,0,0.3);
+        text-align:center;
+    }
+
+    .icon{
+        font-size:60px;
+        margin-bottom:15px;
+        color:#e74c3c;
+    }
+
+    h1{
+        margin:10px 0;
+        font-size:26px;
+    }
+
+    p{
+        font-size:14px;
+        color:#555;
+        margin-bottom:25px;
+        line-height:1.5;
+    }
+
+    .btn-group{
+        display:flex;
+        gap:10px;
+        justify-content:center;
+    }
+
+    button{
+        padding:10px 18px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-size:14px;
+    }
+
+    .btn-back{
+        background:#3498db;
+        color:white;
+    }
+
+    .btn-login{
+        background:#2ecc71;
+        color:white;
+    }
+
+    button:hover{
+        opacity:0.9;
+    }
+
+    .small-note{
+        margin-top:18px;
+        font-size:12px;
+        color:#777;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="card">
+    <div class="icon">⛔</div>
+
+    <h1>Access Denied</h1>
+
+    <p>
+        You do not have permission to access this page.<br>
+        Please contact the system administrator if you believe this is a mistake.
+    </p>
+
+    <div class="btn-group">
+        <button class="btn-back" onclick="goBack()">Go Back</button>
+        <button class="btn-login" onclick="goLogin()">Login</button>
+    </div>
+
+    <div class="small-note">
+        Vision AI – Spare Parts Management System
+    </div>
+</div>
+
+<script>
+    function goBack(){
+        window.history.back();
+    }
+
+    function goLogin(){
+        // Change this path according to your backend route
+        window.location.href = "/login";
+    }
+</script>
+
+</body>
+</html>

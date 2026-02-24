@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vision AI - Part Management</title>
+  <style>
+    /* Custom CSS copied from Login Page for consistency */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f7fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+    .main-container { /* Renamed from login-container for clarity, but uses similar styles */
+        background: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        width: 750px; /* Increased width for new column */
+        text-align: center;
+        margin: auto;
+        max-width: 95%; /* More responsive width */
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .input-field {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+    .action-button { /* Renamed from login-button for generic use */
+        flex: 1; /* Allows buttons to share space equally in a flex container */
+        padding: 10px;
+        margin: 5px; /* Added margin for spacing between horizontal buttons */
+        background-color: #1e90ff;
+        border: none;
+        border-radius: 5px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .action-button:hover:not(:disabled) { /* Only hover if not disabled */
+        background-color: #0b76d1;
+    }
+    .action-button:disabled { /* Style for disabled button */
+        background-color: #a0a0a0;
+        cursor: not-allowed;
+    }
+    .output-message {
+        margin-top: 20px;
+        padding: 10px;
+        border-radius: 5px;
+        background-color: #e0f2f7;
+        color: #333;
+        border: 1px solid #a7d9ed;
+        min-height: 40px; /* Ensure it's visible even when empty */
+    }
+    .space-y-4 > *:not(:first-child) {
+        margin-top: 1rem; /* Tailwind-like spacing */
+    }
+
+    /* Styles specifically for the table */
+    .part-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        overflow: hidden; /* Ensures rounded corners apply to content */
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
+    }
+    .part-details-table th,
+    .part-details-table td {
+        border: 1px solid #e0e0e0;
+        padding: 12px 15px;
+        text-align: left;
+    }
+    .part-details-table th {
+        background-color: #f0f0f0;
+        font-weight: bold;
+        color: #333;
+        text-transform: uppercase;
+        font-size: 0.85em;
+    }
+    .part-details-table tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    .part-details-table tbody tr:hover {
+        background-color: #eef7fc;
+    }
+
+    /* Styles for camera interface */
+    .camera-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    video {
+        width: 100%;
+        max-width: 480px; /* Limit video width */
+        height: auto;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+        background-color: #000; /* Black background for video area */
+    }
+    canvas {
+        display: none; /* Hidden by default, used for capturing image */
+    }
+    .camera-buttons {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        margin-top: 10px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+  <div class="main-container">
+    <h1 style="text-align: center; color: #333; font-size: 2.5em; margin-bottom: 20px;">Vision AI - Part Management</h1>
+
+    <div class="space-y-4">
+      <!-- Camera Interface Section -->
+      <h2 style="text-align: left; color: #333; font-size: 1.5em; margin-top: 20px; margin-bottom: 10px;">Part Recognition</h2>
+      <div class="camera-container">
+        <video id="cameraFeed" autoplay playsinline></video>
+        <canvas id="canvas" width="640" height="480"></canvas> <!-- Canvas for captured image -->
+        <div class="camera-buttons">
+          <button id="captureButton" class="action-button">Capture</button>
+          <button id="recognizeButton" class="action-button">Recognize</button>
+        </div>
+      </div>
+
+      <!-- Detected Part Details Table -->
+      <h2 style="text-align: left; color: #333; font-size: 1.5em; margin-top: 20px; margin-bottom: 10px;">Detected Part Details</h2>
+      <table class="part-details-table">
+        <thead>
+          <tr>
+            <th>Part Description/Name</th>
+            <th>Part Number</th>
+            <th>Quantity</th>
+            <th>Location</th> <!-- New: Location Column Header -->
+          </tr>
+        </thead>
+        <tbody id="partDetailsTableBody">
+          <!-- Initial example rows are removed; table will be populated by recognition or initial fetch -->
+        </tbody>
+      </table>
+      <!-- New: Clear Table Button -->
+      <button type="button" id="clearTableButton" class="action-button" style="background-color: #f0ad4e;">Clear Table</button>
+
+
+      <!-- Quantity to be Issued -->
+      <div class="input-field-wrapper">
+        <label for="qty_issued" class="block text-left text-gray-700 text-sm font-bold mb-2">Quantity to be Issued</label>
+        <input
+          type="number"
+          id="qty_issued"
+          name="qty_issued"
+          placeholder="Enter quantity to issue"
+          class="input-field"
+          min="0"
+        />
+      </div>
+
+      <!-- Result or Remaining Quantity -->
+      <div class="output-message-wrapper">
+        <label for="remaining_qty" class="block text-left text-gray-700 text-sm font-bold mb-2">Result / Remaining Quantity</label>
+        <textarea id="remaining_qty" class="output-message" readonly placeholder="Calculated remaining quantity"></textarea>
+      </div>
+
+      <!-- Action button for issuing/updating -->
+      <button type="button" id="issueQuantityButton" class="action-button">Issue Quantity</button>
+    </div>
+  </div>
+
+  <script>
+    const cameraFeed = document.getElementById('cameraFeed');
+    const captureButton = document.getElementById('captureButton');
+    const recognizeButton = document.getElementById('recognizeButton');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+    const partDetailsTableBody = document.getElementById('partDetailsTableBody');
+    const remainingQtyTextarea = document.getElementById('remaining_qty');
+    const issueQuantityButton = document.getElementById('issueQuantityButton');
+    const qtyIssuedInput = document.getElementById('qty_issued');
+    const clearTableButton = document.getElementById('clearTableButton');
+
+    let stream; // To store the camera stream
+    let recognizedPartNumber = null; // Store the part number after recognition
+
+    // Function to start the camera feed
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            cameraFeed.srcObject = stream;
+            cameraFeed.onloadedmetadata = () => {
+                cameraFeed.play();
+            };
+        } catch (error) {
+            console.error('Error accessing camera:', error);
+            alert('Could not access camera. Please ensure you have a camera and grant permissions.');
+        }
+    }
+
+    // Helper function to enable/disable buttons
+    function setButtonsDisabled(disabled) {
+        captureButton.disabled = disabled;
+        recognizeButton.disabled = disabled;
+        issueQuantityButton.disabled = disabled;
+        clearTableButton.disabled = disabled;
+    }
+
+    // Function to capture an image from the video feed
+    captureButton.addEventListener('click', () => {
+        if (stream) {
+            setButtonsDisabled(true);
+            canvas.width = cameraFeed.videoWidth;
+            canvas.height = cameraFeed.videoHeight;
+            context.drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
+            const imageDataURL = canvas.toDataURL('image/png');
+            console.log('Image Captured:', imageDataURL.substring(0, 50) + '...');
+            alert('Image captured! Ready for recognition.');
+            setButtonsDisabled(false);
+        } else {
+            alert('Camera not active. Please start the camera first.');
+        }
+    });
+
+    // Function to handle recognition
+    recognizeButton.addEventListener('click', async () => {
+        if (canvas.width > 0 && canvas.height > 0) {
+            setButtonsDisabled(true);
+            const imageDataURL = canvas.toDataURL('image/png');
+            remainingQtyTextarea.value = "Recognizing part...";
+
+            // Updated prompt to include 'location'
+            const prompt = "Analyze this image of a spare part and provide its description/name, part number, current quantity in stock, and its storage location. Respond in JSON format: {\"description\": \"\", \"part_number\": \"\", \"quantity\": 0, \"location\": \"\"}";
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            {
+                                inlineData: {
+                                    mimeType: "image/png",
+                                    data: imageDataURL.split(',')[1]
+                                }
+                            }
+                        ]
+                    }
+                ],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "description": { "type": "STRING" },
+                            "part_number": { "type": "STRING" },
+                            "quantity": { "type": "NUMBER" },
+                            "location": { "type": "STRING" } // New: Location property in schema
+                        },
+                        "propertyOrdering": ["description", "part_number", "quantity", "location"] // New: Add location to ordering
+                    }
+                }
+            };
+
+            const apiKey = ""; // Canvas will provide this at runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const json = result.candidates[0].content.parts[0].text;
+                    const parsedJson = JSON.parse(json);
+
+                    partDetailsTableBody.innerHTML = ''; // Clear existing table rows
+
+                    const newRow = partDetailsTableBody.insertRow();
+                    newRow.insertCell(0).textContent = parsedJson.description || 'N/A';
+                    newRow.insertCell(1).textContent = parsedJson.part_number || 'N/A';
+                    newRow.insertCell(2).textContent = parsedJson.quantity !== undefined ? parsedJson.quantity : 'N/A';
+                    newRow.insertCell(3).textContent = parsedJson.location || 'N/A'; // New: Add location cell
+
+                    recognizedPartNumber = parsedJson.part_number; // Store the recognized part number
+                    remainingQtyTextarea.value = `Part recognized! Initial quantity: ${parsedJson.quantity !== undefined ? parsedJson.quantity : 'N/A'} at ${parsedJson.location || 'N/A'}.`;
+
+                } else {
+                    console.error("LLM response structure unexpected:", result);
+                    remainingQtyTextarea.value = "Recognition failed: Unexpected response from AI.";
+                }
+            } catch (error) {
+                console.error('Error during recognition:', error);
+                remainingQtyTextarea.value = "Recognition failed: Network or API error.";
+            } finally {
+                setButtonsDisabled(false);
+            }
+
+        } else {
+            alert('No image captured. Please capture an image first.');
+            setButtonsDisabled(false);
+        }
+    });
+
+    // Handle Quantity Issue - NOW SENDS TO BACKEND
+    issueQuantityButton.addEventListener('click', async () => {
+        if (!recognizedPartNumber) {
+            remainingQtyTextarea.value = "Please recognize a part first.";
+            return;
+        }
+
+        const issuedQty = parseInt(qtyIssuedInput.value);
+
+        if (isNaN(issuedQty) || issuedQty <= 0) {
+            remainingQtyTextarea.value = "Please enter a valid quantity to issue.";
+            return;
+        }
+
+        setButtonsDisabled(true);
+        remainingQtyTextarea.value = "Issuing quantity...";
+
+        try {
+            const response = await fetch('/api/issue_quantity', { // Endpoint for Flask backend
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    part_number: recognizedPartNumber,
+                    issued_quantity: issuedQty
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Update the quantity in the table (assuming it's the 3rd cell, index 2)
+                const currentQtyElement = partDetailsTableBody.querySelector('tr td:nth-child(3)');
+                if (currentQtyElement) {
+                    currentQtyElement.textContent = result.remaining_quantity;
+                }
+                remainingQtyTextarea.value = result.message;
+                qtyIssuedInput.value = ''; // Clear input field
+                alert('Quantity issued successfully!');
+            } else {
+                remainingQtyTextarea.value = result.message;
+                alert('Quantity issue failed: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error issuing quantity:', error);
+            remainingQtyTextarea.value = "Error issuing quantity: Network error.";
+            alert('Error issuing quantity. Please check console.');
+        } finally {
+            setButtonsDisabled(false);
+        }
+    });
+
+    // Handle Clear Table
+    clearTableButton.addEventListener('click', () => {
+        partDetailsTableBody.innerHTML = '';
+        remainingQtyTextarea.value = '';
+        qtyIssuedInput.value = '';
+        recognizedPartNumber = null; // Clear recognized part number
+        alert('Table cleared!');
+    });
+
+    // Start camera when the page loads
+    window.onload = startCamera;
+  </script>
+</body>
+</html>

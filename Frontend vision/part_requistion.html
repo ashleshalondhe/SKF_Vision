@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Part Requisition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:#f4f6f9;
+}
+
+/* .header{
+    background:#1f2d3d;
+    color:#fff;
+    padding:14px 22px;
+    font-size:18px;
+} */
+
+.header{
+   height:70px;
+   background:#ffffff;
+   border-bottom:4px solid #003B7A;
+   display:flex;
+   align-items:center;
+   padding:0 30px;
+}
+.header-left{
+   display:flex;
+   align-items:center;
+   gap:20px;
+}
+.logo{
+   height:38px;
+}
+.header-title{
+   font-size:20px;
+   font-weight:600;
+   color:#003B7A;
+}
+
+/* .container{
+    padding:20px;
+    max-width:700px;
+    margin:auto;
+} */
+
+.container{
+   padding:40px 20px;
+   max-width:800px;
+   margin:auto;
+}
+
+/* .card{
+    background:#fff;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+} */
+
+.card{
+   background:#ffffff;
+   padding:30px;
+   border-radius:14px;
+   box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:14px;
+}
+
+.form-row.full{
+    grid-template-columns:1fr;
+}
+
+label{
+    font-size:13px;
+    color:#555;
+    margin-bottom:4px;
+    display:block;
+}
+
+/* select,input{
+    width:100%;
+    padding:9px 10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+input[readonly]{
+    background:#f2f2f2;
+} */
+
+select,input{
+   width:100%;
+   padding:10px;
+   border-radius:6px;
+   border:1px solid #d1d5db;
+   font-size:14px;
+   transition:0.3s;
+}
+select:focus,input:focus{
+   border-color:#003B7A;
+   outline:none;
+   box-shadow:0 0 6px rgba(0,59,122,0.2);
+}
+input[readonly]{
+   background:#f3f4f6;
+}
+
+button{
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+/* .btn-send{
+    background:#007bff;
+    color:white;
+} */
+
+.btn-send{
+   background:#003B7A;
+   color:white;
+   font-weight:600;
+   border-radius:8px;
+   transition:0.3s;
+}
+.btn-send:hover{
+   background:#005EB8;
+}
+
+.footer{
+    margin-top:16px;
+    display:flex;
+    justify-content:flex-end;
+}
+
+/* .note{
+    font-size:13px;
+    color:#777;
+    margin-bottom:14px;
+} */
+
+.note{
+    font-size:14px;
+    background:#f8f9fa;
+    padding:12px 16px;
+    border-left:4px solid #003B7A;
+    border-radius:6px;
+    margin-bottom:20px;
+    color:#555;
+
+}
+ 
+
+</style>
+</head>
+<body>
+
+<!-- <div class="header">
+    Spare Part Requisition (Used)
+</div> -->
+
+<div class="header">
+<div class="header-left">
+<img src="assets\images\skf logo.png" class="logo">
+<span class="header-title">Spare Part Requisition</span>
+</div>
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<div class="note">
+Fill the below details to request a spare part for usage.
+</div>
+
+<!-- Department + Machine -->
+<div class="form-row">
+    <div>
+        <label>Department</label>
+        <select id="department" onchange="loadMachines()">
+            <option value="">Select department</option>
+            <option>TRB</option>
+            <option>HUB</option>
+            <option>DGBB</option>
+            <option>FACE OD</option>
+            <option>HEAT TREATMENT</option>
+            <option>ROLLER</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Machine</label>
+        <select id="machine" onchange="loadParts()" disabled>
+            <option value="">Select machine</option>
+        </select>
+    </div>
+</div>
+
+<!-- Part Name + Part Number -->
+<div class="form-row">
+    <div>
+        <label>Part Name</label>
+        <select id="partName" onchange="fillPartDetails()" disabled>
+            <option value="">Select part</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Part Number (if available)</label>
+        <input type="text" id="partNo" readonly>
+    </div>
+</div>
+
+<!-- PIC -->
+<div class="form-row full">
+    <div>
+        <label>PIC (Person In-Charge)</label>
+        <input type="text" id="pic" placeholder="Enter PIC name">
+    </div>
+</div>
+
+<!-- Quantity -->
+<div class="form-row full">
+    <div>
+        <label>Required Quantity</label>
+        <input type="number" id="qty" min="1" placeholder="Enter required quantity">
+    </div>
+</div>
+
+<div class="footer">
+    <button class="btn-send" onclick="sendRequisition()">Send Requisition</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ---------------- Sample master (replace with API later) ---------------- */
+
+const masterData = {
+    "TRB":{
+        "TRB-Machine-1":[
+            {name:"Bearing Cover", partNo:"BC-101"},
+            {name:"Seal Ring", partNo:"SR-221"}
+        ]
+    },
+    "HUB":{
+        "HUB-Machine-2":[
+            {name:"Hub Shaft", partNo:"HS-889"},
+            {name:"Clamp Plate", partNo:"CP-443"}
+        ]
+    }
+};
+
+
+/* ---------------- Load machines ---------------- */
+
+function loadMachines(){
+
+    const dept = department.value;
+    const machineSel = document.getElementById("machine");
+
+    machineSel.innerHTML = "<option value=''>Select machine</option>";
+    partName.innerHTML = "<option value=''>Select part</option>";
+    partNo.value = "";
+
+    partName.disabled = true;
+
+    if(!dept || !masterData[dept]){
+        machineSel.disabled = true;
+        return;
+    }
+
+    Object.keys(masterData[dept]).forEach(m=>{
+        const opt = document.createElement("option");
+        opt.text = m;
+        opt.value = m;
+        machineSel.add(opt);
+    });
+
+    machineSel.disabled = false;
+}
+
+
+/* ---------------- Load parts after machine ---------------- */
+
+function loadParts(){
+
+    const dept = department.value;
+    const machine = document.getElementById("machine").value;
+
+    partName.innerHTML = "<option value=''>Select part</option>";
+    partNo.value = "";
+
+    if(!machine){
+        partName.disabled = true;
+        return;
+    }
+
+    const parts = masterData[dept][machine];
+
+    parts.forEach(p=>{
+        const opt = document.createElement("option");
+        opt.text = p.name;
+        opt.value = p.name;
+        opt.dataset.partno = p.partNo;
+        partName.add(opt);
+    });
+
+    partName.disabled = false;
+}
+
+
+/* ---------------- Fill part number ---------------- */
+
+function fillPartDetails(){
+
+    const sel = partName.options[partName.selectedIndex];
+
+    if(!sel || !sel.dataset.partno){
+        partNo.value = "";
+        return;
+    }
+
+    partNo.value = sel.dataset.partno;
+}
+
+
+/* ---------------- Send requisition ---------------- */
+
+function sendRequisition(){
+
+    const data = {
+        department : department.value,
+        machine    : machine.value,
+        partName   : partName.value,
+        partNo     : partNo.value,
+        pic        : pic.value.trim(),
+        quantity   : qty.value
+    };
+
+    if(!data.department || !data.machine || !data.partName || !data.pic || !data.quantity){
+        alert("Please fill all mandatory fields");
+        return;
+    }
+
+    // -------------------
+    // backend call later
+    // -------------------
+    /*
+    fetch("/api/requisition",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify(data)
+    })
+    */
+
+    console.log("Requisition data:", data);
+
+    alert("Part requisition sent successfully");
+
+    // clear
+    partName.innerHTML = "<option value=''>Select part</option>";
+    partNo.value="";
+    pic.value="";
+    qty.value="";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Access Denied</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body{
+   margin:0;
+   font-family:'Segoe UI', Arial;
+   background:#f4f6f9;
+}
+/* ---------- HEADER ---------- */
+.header{
+   height:70px;
+   background:#ffffff;
+   border-bottom:4px solid #003B7A;
+   display:flex;
+   align-items:center;
+   padding:0 30px;
+}
+.header-left{
+   display:flex;
+   align-items:center;
+   gap:20px;
+}
+.logo{
+   height:40px;
+}
+.header-title{
+   font-size:20px;
+   font-weight:600;
+   color:#003B7A;
+}
+/* ---------- CENTER CONTENT ---------- */
+.center-wrapper{
+   height:calc(100vh - 70px);
+   display:flex;
+   align-items:center;
+   justify-content:center;
+}
+/* ---------- CARD ---------- */
+.card{
+   background:#ffffff;
+   width:420px;
+   padding:40px;
+   border-radius:14px;
+   box-shadow:0 10px 30px rgba(0,0,0,0.08);
+   text-align:center;
+}
+.icon{
+   font-size:55px;
+   margin-bottom:15px;
+   color:#dc3545;
+}
+h1{
+   margin:10px 0;
+   font-size:26px;
+   color:#003B7A;
+}
+p{
+   font-size:14px;
+   color:#555;
+   margin-bottom:30px;
+   line-height:1.6;
+}
+/* ---------- BUTTONS ---------- */
+.btn-group{
+   display:flex;
+   gap:15px;
+   justify-content:center;
+}
+button{
+   padding:10px 20px;
+   border:none;
+   border-radius:8px;
+   cursor:pointer;
+   font-size:14px;
+   font-weight:600;
+   transition:0.3s;
+}
+.btn-back{
+   background:#6c757d;
+   color:white;
+}
+.btn-back:hover{
+   background:#5a6268;
+}
+.btn-login{
+   background:#003B7A;
+   color:white;
+}
+.btn-login:hover{
+   background:#005EB8;
+}
+.small-note{
+   margin-top:20px;
+   font-size:12px;
+   color:#888;
+}
+
+</style>
+</head>
+<body>
+<div class="header">
+<div class="header-left">
+<img src="assets\images\skf logo.png" class="logo">
+<span class="header-title">Vision AI – Spare Parts Management</span>
+</div>
+</div>
+<div class="center-wrapper">
+<div class="card">
+<div class="icon">⛔</div>
+<h1>Access Denied</h1>
+<p>
+           You do not have permission to access this page.<br>
+           Please contact the system administrator if you believe this is a mistake.
+</p>
+<div class="btn-group">
+<button class="btn-back" onclick="goBack()">Go Back</button>
+<button class="btn-login" onclick="goLogin()">Login</button>
+</div>
+<div class="small-note">
+           Vision AI – SKF Internal System
+</div>
+</div>
+</div>
+</html>

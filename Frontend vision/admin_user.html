@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – User Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:#f4f6f9;
+}
+/* .header{
+    background:#1f2d3d;
+    color:#fff;
+    padding:14px 22px;
+    font-size:18px;
+} */
+.header{
+   height:70px;
+   background:#ffffff;
+   border-bottom:4px solid #003B7A;
+   display:flex;
+   align-items:center;
+   padding:0 30px;
+}
+.header-left{
+   display:flex;
+   align-items:center;
+   gap:20px;
+}
+.logo{
+   height:38px;
+}
+.header-title{
+   font-size:20px;
+   font-weight:600;
+   color:#003B7A;
+}
+
+.container{ padding:20px; }
+
+/* .card{
+    background:#fff;
+    padding:16px;
+    border-radius:8px;
+    margin-bottom:20px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+} */
+
+.card{
+   background:#ffffff;
+   padding:24px;
+   border-radius:12px;
+   margin-bottom:25px;
+   box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.card h3{ margin:0 0 12px 0; }
+
+.form-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:12px;
+}
+
+input,select{
+    padding:8px 10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:7px 12px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.btn-primary{ background:#007bff;color:#fff;}
+.btn-danger{ background:#dc3545;color:#fff;}
+.btn-warning{ background:#f39c12;color:#fff;}
+.btn-success{ background:#28a745;color:#fff;}
+.btn-secondary{ background:#6c757d;color:#fff;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #eee;
+    font-size:14px;
+}
+
+th{ background:#f1f3f6; }
+
+.badge{
+    padding:4px 8px;
+    border-radius:4px;
+    font-size:12px;
+}
+.badge-admin{background:#2d98da;color:#fff;}
+.badge-user{background:#20bf6b;color:#fff;}
+.badge-disabled{background:#e74c3c;color:#fff;}
+
+.action-btns button{ margin-right:4px; }
+
+.footer-bar{
+    margin-top:12px;
+    display:flex;
+    justify-content:flex-end;
+}
+</style>
+</head>
+
+<body>
+
+<!-- <div class="header">
+    Admin Panel – User Management
+</div> -->
+
+<div class="header">
+<div class="header-left">
+<img src="assets\images\skf logo.png" class="logo">
+<span class="header-title">Admin – User Management</span>
+</div>
+</div>
+
+<div class="container">
+
+<div class="card">
+    <h3>Create New User</h3>
+
+    <div class="form-row">
+        <input type="text" id="newName" placeholder="Full name">
+        <input type="text" id="newToken" placeholder="Token number">
+        <input type="email" id="newEmail" placeholder="Email">
+        <select id="newRole">
+            <option value="">Select role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+        </select>
+        <input type="password" id="newPassword" placeholder="Temporary password">
+        <button class="btn-primary" onclick="createUser()">Create</button>
+    </div>
+</div>
+
+<div class="card">
+    <h3>System Users</h3>
+
+    <table id="userTable">
+        <thead>
+        <tr>
+            <th>Sr</th>
+            <th>Name</th>
+            <th>Token</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="footer-bar">
+        <button class="btn-secondary" onclick="loadUsers()">Refresh</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+let users = [
+    {id:1,name:"Ajay Kumar",token:"T1001",email:"ajay@company.com",role:"admin",active:true},
+    {id:2,name:"Ravi Singh",token:"T1002",email:"ravi@company.com",role:"user",active:true},
+    {id:3,name:"Manoj Patil",token:"T1003",email:"manoj@company.com",role:"user",active:false}
+];
+
+function loadUsers(){
+
+    const tbody = document.querySelector("#userTable tbody");
+    tbody.innerHTML = "";
+
+    users.forEach((u,i)=>{
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${i+1}</td>
+            <td>${u.name}</td>
+            <td>${u.token}</td>
+            <td>${u.email}</td>
+            <td>
+                <span class="badge ${u.role==="admin"?"badge-admin":"badge-user"}">${u.role}</span>
+            </td>
+            <td>
+                <span class="badge ${u.active?"badge-user":"badge-disabled"}">
+                    ${u.active?"Active":"Disabled"}
+                </span>
+            </td>
+            <td class="action-btns">
+                <button class="btn-warning" onclick="resetPassword(${u.id})">Reset</button>
+                ${
+                    u.active
+                    ? `<button class="btn-danger" onclick="toggleUser(${u.id})">Disable</button>`
+                    : `<button class="btn-success" onclick="toggleUser(${u.id})">Enable</button>`
+                }
+                <button class="btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+function createUser(){
+
+    const name = newName.value.trim();
+    const token = newToken.value.trim();
+    const email = newEmail.value.trim();
+    const role = newRole.value;
+    const pwd  = newPassword.value;
+
+    if(!name || !token || !email || !role || !pwd){
+        alert("Please fill all fields");
+        return;
+    }
+
+    users.push({
+        id: Date.now(),
+        name,
+        token,
+        email,
+        role,
+        active:true
+    });
+
+    newName.value="";
+    newToken.value="";
+    newEmail.value="";
+    newRole.value="";
+    newPassword.value="";
+
+    loadUsers();
+}
+
+function toggleUser(id){
+
+    const u = users.find(x=>x.id===id);
+    if(!u) return;
+
+    if(confirm("Change user status?")){
+        u.active = !u.active;
+        loadUsers();
+    }
+}
+
+function resetPassword(id){
+
+    const u = users.find(x=>x.id===id);
+    if(!u) return;
+
+    const newPwd = prompt("Enter new temporary password");
+    if(!newPwd) return;
+
+    alert("Password reset for " + u.name);
+}
+
+/* ✅ NEW DELETE FEATURE */
+function deleteUser(id){
+
+    const u = users.find(x=>x.id===id);
+    if(!u) return;
+
+    if(!confirm("Are you sure you want to permanently delete this user?")){
+        return;
+    }
+
+    // later replace with backend DELETE API
+    users = users.filter(x => x.id !== id);
+
+    loadUsers();
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>

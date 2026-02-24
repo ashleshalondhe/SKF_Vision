@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Spare Parts Dashboard</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI, Arial;
+    background:#f2f4f8;
+}
+
+.header{
+    height:60px;
+    /* background:#0b3c5d; */
+    border-bottom:4px solid #003B7A;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding-left:20px;
+    font-size:20px;
+}
+
+
+.header-left{
+   display:flex;
+   align-items:center;
+   gap:20px;
+}
+.logo{
+   height:40px;
+   object-fit:contain;
+}
+.header-title{
+   font-size:22px;
+   font-weight:600;
+   color:#003B7A;
+}
+
+/* ---------- FILTER PANEL ---------- */
+
+.filter-panel{
+    background:white;
+    margin:20px;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    display:flex;
+    gap:20px;
+    align-items:end;
+    flex-wrap:wrap;
+}
+
+.filter-group{
+    display:flex;
+    flex-direction:column;
+    min-width:200px;
+}
+
+label{
+    font-size:13px;
+    margin-bottom:5px;
+    color:#333;
+}
+
+select,button{
+    padding:8px 10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+button{
+    background:#0b3c5d;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:disabled{
+    background:#999;
+    cursor:not-allowed;
+}
+
+/* ---------- ACTION BAR ---------- */
+
+.action-bar{
+    margin:0 20px 10px 20px;
+    display:flex;
+    gap:15px;
+}
+
+/* ---------- TABLE ---------- */
+
+.table-container{
+    background:white;
+    margin:20px;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    display:none;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+    font-size:14px;
+}
+
+th{
+    background:#0b3c5d;
+    color:white;
+}
+
+.status-ok{ color:green; font-weight:600; }
+.status-na{ color:red; font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- <div class="header">
+    Spare Parts Dashboard
+</div> -->
+
+<div class="header">
+<div class="header-left">
+<img src="assets\images\skf logo.png" class="logo">
+<span class="header-title">Spare Parts Dashboard</span>
+</div>
+</div>
+
+<div class="filter-panel">
+
+    <div class="filter-group">
+        <label>Section</label>
+        <select id="sectionSelect">
+            <option value="">Select Section</option>
+            <option>TRB</option>
+            <option>Hub</option>
+            <option>DGBB</option>
+            <option>Face OD</option>
+            <option>Heat Treatment</option>
+            <option>Roller</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label>Machine</label>
+        <select id="machineSelect" disabled>
+            <option value="">Select Machine</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label>Assembly</label>
+        <select id="assemblySelect" disabled>
+            <option value="">Select Assembly</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <button id="searchBtn" disabled>Search</button>
+    </div>
+
+</div>
+
+
+<div class="action-bar">
+    <button id="updateBtn" disabled>Update</button>
+    <button id="refreshBtn">Refresh</button>
+</div>
+
+
+<div class="table-container" id="tableBox">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sr No</th>
+                <th>Part Number</th>
+                <th>Part Name</th>
+                <th>Qty</th>
+                <th>Location</th>
+                <th>PIC</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+</div>
+
+
+<script>
+
+/* ---------------- Demo master data ---------------- */
+
+const machineData = {
+    "TRB": ["TRB-M1","TRB-M2"],
+    "Hub": ["HUB-M1"],
+    "DGBB": ["DGBB-01","DGBB-02"],
+    "Face OD": ["FOD-01"],
+    "Heat Treatment": ["HT-01"],
+    "Roller": ["RL-01"]
+};
+
+const assemblyData = {
+    "TRB-M1": ["TRB-ASSY-1","TRB-ASSY-2"],
+    "TRB-M2": ["TRB-ASSY-3"],
+    "HUB-M1": ["HUB-ASSY-1"],
+    "DGBB-01": ["DGBB-ASSY-1"],
+    "DGBB-02": ["DGBB-ASSY-2"],
+    "FOD-01": ["FOD-ASSY-1"],
+    "HT-01": ["HT-ASSY-1"],
+    "RL-01": ["RL-ASSY-1"]
+};
+
+
+const spareData = [
+    {part_no:"PN-1001", part_name:"Bearing Cover", qty:12, location:"Rack A1", pic:"Yes", status:"OK"},
+    {part_no:"PN-1002", part_name:"Shaft Ring",   qty:5,  location:"Rack B3", pic:"No",  status:"NA"},
+    {part_no:"PN-1003", part_name:"Washer Plate", qty:18, location:"Rack C2", pic:"Yes", status:"OK"}
+];
+
+
+/* ---------------- Elements ---------------- */
+
+const sectionSelect  = document.getElementById("sectionSelect");
+const machineSelect  = document.getElementById("machineSelect");
+const assemblySelect = document.getElementById("assemblySelect");
+const searchBtn      = document.getElementById("searchBtn");
+const updateBtn      = document.getElementById("updateBtn");
+const tableBox       = document.getElementById("tableBox");
+const tableBody      = document.getElementById("tableBody");
+const refreshBtn     = document.getElementById("refreshBtn");
+
+
+/* ---------------- Events ---------------- */
+
+sectionSelect.addEventListener("change", () => {
+
+    machineSelect.innerHTML = '<option value="">Select Machine</option>';
+    assemblySelect.innerHTML = '<option value="">Select Assembly</option>';
+
+    machineSelect.disabled = true;
+    assemblySelect.disabled = true;
+    searchBtn.disabled = true;
+    updateBtn.disabled = true;
+    tableBox.style.display="none";
+
+    const section = sectionSelect.value;
+
+    if(section==="") return;
+
+    machineSelect.disabled = false;
+
+    machineData[section].forEach(m=>{
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.text = m;
+        machineSelect.add(opt);
+    });
+
+});
+
+
+machineSelect.addEventListener("change", ()=>{
+
+    assemblySelect.innerHTML = '<option value="">Select Assembly</option>';
+    assemblySelect.disabled = true;
+    searchBtn.disabled = true;
+    updateBtn.disabled = true;
+
+    const machine = machineSelect.value;
+
+    if(machine==="") return;
+
+    assemblySelect.disabled = false;
+
+    assemblyData[machine].forEach(a=>{
+        const opt = document.createElement("option");
+        opt.value = a;
+        opt.text = a;
+        assemblySelect.add(opt);
+    });
+
+});
+
+
+assemblySelect.addEventListener("change", ()=>{
+
+    if(assemblySelect.value !== ""){
+        searchBtn.disabled = false;
+        updateBtn.disabled = false;
+    }else{
+        searchBtn.disabled = true;
+        updateBtn.disabled = true;
+    }
+
+});
+
+
+searchBtn.addEventListener("click", ()=>{
+
+    loadTable();
+
+});
+
+
+updateBtn.addEventListener("click", ()=>{
+
+    alert(
+        "Update for\nSection : "+sectionSelect.value+
+        "\nMachine : "+machineSelect.value+
+        "\nAssembly : "+assemblySelect.value
+    );
+
+    /*
+       Later you will call backend here like:
+
+       fetch('/api/update_spares', {...})
+    */
+
+});
+
+
+refreshBtn.addEventListener("click", ()=>{
+    location.reload();
+});
+
+
+/* ---------------- Table ---------------- */
+
+function loadTable(){
+
+    tableBody.innerHTML="";
+
+    spareData.forEach((row, index)=>{
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${index+1}</td>
+            <td>${row.part_no}</td>
+            <td>${row.part_name}</td>
+            <td>${row.qty}</td>
+            <td>${row.location}</td>
+            <td>${row.pic}</td>
+            <td class="${row.status==='OK'?'status-ok':'status-na'}">${row.status}</td>
+        `;
+
+        tableBody.appendChild(tr);
+    });
+
+    tableBox.style.display="block";
+}
+
+</script>
+
+</body>
+</html>

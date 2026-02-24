@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Master Data Upload</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:#f4f6f9;
+}
+
+.header{
+    background:#1f2d3d;
+    color:white;
+    padding:14px 22px;
+    font-size:18px;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:#fff;
+    padding:16px;
+    border-radius:8px;
+    margin-bottom:18px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+}
+
+.card h3{
+    margin-top:0;
+    margin-bottom:12px;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:12px;
+    align-items:center;
+}
+
+input[type=file]{
+    padding:6px;
+}
+
+button{
+    padding:8px 14px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.btn-upload{background:#007bff;color:#fff;}
+.btn-preview{background:#6c757d;color:#fff;}
+
+button:hover{opacity:.9;}
+
+small{
+    color:#777;
+}
+
+/* preview table */
+
+.preview-box{
+    margin-top:12px;
+    max-height:250px;
+    overflow:auto;
+    border:1px solid #ddd;
+    border-radius:6px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:8px;
+    border-bottom:1px solid #eee;
+    font-size:13px;
+}
+
+th{
+    background:#f1f3f6;
+}
+
+.note{
+    background:#fff3cd;
+    border:1px solid #ffeeba;
+    padding:10px;
+    border-radius:6px;
+    margin-bottom:15px;
+    font-size:14px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+    Admin – Master Data Upload
+</div>
+
+<div class="container">
+
+<div class="note">
+⚠ Only admin users are allowed to upload or modify master data.
+</div>
+
+<!-- ================= SECTION MASTER ================= -->
+
+<div class="card">
+    <h3>Section Master Upload</h3>
+
+    <div class="row">
+        <input type="file" id="sectionFile" accept=".csv,.xlsx">
+        <div>
+            <button class="btn-preview" onclick="previewFile('sectionFile')">Preview</button>
+            <button class="btn-upload" onclick="uploadFile('sectionFile','/api/admin/upload/sections')">Upload</button>
+        </div>
+    </div>
+
+    <small>Columns: section_code, section_name</small>
+
+    <div class="preview-box" id="sectionFile_preview"></div>
+</div>
+
+<!-- ================= MACHINE MASTER ================= -->
+
+<div class="card">
+    <h3>Machine Master Upload</h3>
+
+    <div class="row">
+        <input type="file" id="machineFile" accept=".csv,.xlsx">
+        <div>
+            <button class="btn-preview" onclick="previewFile('machineFile')">Preview</button>
+            <button class="btn-upload" onclick="uploadFile('machineFile','/api/admin/upload/machines')">Upload</button>
+        </div>
+    </div>
+
+    <small>Columns: machine_id, machine_name, section_code</small>
+
+    <div class="preview-box" id="machineFile_preview"></div>
+</div>
+
+<!-- ================= ASSEMBLY MASTER ================= -->
+
+<div class="card">
+    <h3>Assembly Master Upload</h3>
+
+    <div class="row">
+        <input type="file" id="assemblyFile" accept=".csv,.xlsx">
+        <div>
+            <button class="btn-preview" onclick="previewFile('assemblyFile')">Preview</button>
+            <button class="btn-upload" onclick="uploadFile('assemblyFile','/api/admin/upload/assemblies')">Upload</button>
+        </div>
+    </div>
+
+    <small>Columns: assembly_id, assembly_name, machine_id</small>
+
+    <div class="preview-box" id="assemblyFile_preview"></div>
+</div>
+
+<!-- ================= SPARE MASTER ================= -->
+
+<div class="card">
+    <h3>Spare Master Upload</h3>
+
+    <div class="row">
+        <input type="file" id="spareFile" accept=".csv,.xlsx">
+        <div>
+            <button class="btn-preview" onclick="previewFile('spareFile')">Preview</button>
+            <button class="btn-upload" onclick="uploadFile('spareFile','/api/admin/upload/spares')">Upload</button>
+        </div>
+    </div>
+
+    <small>
+Columns: part_no, part_name, assembly_id, qty, location, pic, status
+    </small>
+
+    <div class="preview-box" id="spareFile_preview"></div>
+</div>
+
+<!-- ================= IMAGE UPLOAD ================= -->
+
+<div class="card">
+    <h3>Spare Images Upload</h3>
+
+    <div class="row">
+        <input type="file" id="imageFiles" multiple accept="image/*">
+        <div>
+            <button class="btn-upload" onclick="uploadImages()">Upload Images</button>
+        </div>
+    </div>
+
+    <small>
+Upload 6 images per spare (filename should contain part number).
+    </small>
+</div>
+
+<!-- ================= MAPPING UPLOAD ================= -->
+
+<div class="card">
+    <h3>Machine – Assembly – Spare Mapping Upload</h3>
+
+    <div class="row">
+        <input type="file" id="mappingFile" accept=".csv,.xlsx">
+        <div>
+            <button class="btn-preview" onclick="previewFile('mappingFile')">Preview</button>
+            <button class="btn-upload" onclick="uploadFile('mappingFile','/api/admin/upload/mapping')">Upload</button>
+        </div>
+    </div>
+
+    <small>
+Columns: section_code, machine_id, assembly_id, part_no
+    </small>
+
+    <div class="preview-box" id="mappingFile_preview"></div>
+</div>
+
+</div>
+
+<script>
+
+/* ---------------- SIMPLE PREVIEW (CSV ONLY) ---------------- */
+
+function previewFile(inputId){
+
+    const input = document.getElementById(inputId);
+    const box   = document.getElementById(inputId+"_preview");
+
+    box.innerHTML = "";
+
+    if(!input.files.length){
+        alert("Please select a file");
+        return;
+    }
+
+    const file = input.files[0];
+
+    if(!file.name.endsWith(".csv")){
+        box.innerHTML = "<p style='padding:8px'>Preview supported only for CSV files.</p>";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+
+        const lines = e.target.result.split("\n").slice(0,50);
+
+        let table = "<table>";
+
+        lines.forEach((line,i)=>{
+            const cols = line.split(",");
+            table += "<tr>";
+            cols.forEach(c=>{
+                table += i===0 ? "<th>"+c+"</th>" : "<td>"+c+"</td>";
+            });
+            table += "</tr>";
+        });
+
+        table += "</table>";
+
+        box.innerHTML = table;
+    };
+
+    reader.readAsText(file);
+}
+
+
+/* ---------------- GENERIC FILE UPLOAD ---------------- */
+
+function uploadFile(inputId,url){
+
+    const input = document.getElementById(inputId);
+
+    if(!input.files.length){
+        alert("Please select a file first");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file",input.files[0]);
+
+    fetch(url,{
+        method:"POST",
+        body:formData
+    })
+    .then(r=>r.json())
+    .then(res=>{
+        alert(res.message || "Upload completed");
+    })
+    .catch(err=>{
+        alert("Upload failed");
+        console.error(err);
+    });
+}
+
+
+/* ---------------- IMAGE UPLOAD ---------------- */
+
+function uploadImages(){
+
+    const input = document.getElementById("imageFiles");
+
+    if(!input.files.length){
+        alert("Select images first");
+        return;
+    }
+
+    const formData = new FormData();
+
+    for(let f of input.files){
+        formData.append("images",f);
+    }
+
+    fetch("/api/admin/upload/spare-images",{
+        method:"POST",
+        body:formData
+    })
+    .then(r=>r.json())
+    .then(res=>{
+        alert(res.message || "Images uploaded");
+    })
+    .catch(err=>{
+        alert("Image upload failed");
+        console.error(err);
+    });
+}
+
+</script>
+
+</body>
+</html>
